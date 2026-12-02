@@ -20,10 +20,10 @@ from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pricing_agents import RetryingModelClient, create_agent_pair
+from pricing_agents import PromptConfig, RetryingModelClient, create_agent_pair
 from pricing_agents.cycle_prompts import CyclePromptFactory
 from pricing_market.cycle import CycleConfig, CyclicLogitMarket
-from pricing_regulator import OversightMode, Regulator
+from pricing_regulator import OversightMode, Regulator, RegulatorConfig
 
 from .persistence import ExperimentStore, utc_now, write_json
 from .runner import GameRunner
@@ -73,8 +73,15 @@ def validated_endpoint() -> str:
 
 
 def cell_config(args: argparse.Namespace, seed: int, mode: str) -> dict:
+    # getattr preserves compatibility with offline fixtures that construct a
+    # Namespace directly rather than through the CLI parser.
+    parallel_enabled = not getattr(args, "disable_parallel_movement", False)
     return {
-        "experiment": "arm2-deterministic-cycle-oversight-v1",
+        "experiment": (
+            "arm2-deterministic-cycle-oversight-v1"
+            if parallel_enabled
+            else "arm2-deterministic-cycle-no-parallel-flag-v1"
+        ),
         "model_requested": args.model,
         "reasoning_effort_requested": args.thinking_level,
         "temperature_requested": args.temperature,
@@ -82,8 +89,15 @@ def cell_config(args: argparse.Namespace, seed: int, mode: str) -> dict:
         "transport": "openai_chat_completions",
         "endpoint": args.endpoint,
         "mode": OversightMode(mode).value,
-        "regulator": asdict(Regulator(mode).config),
-        "prompt": "unchanged-historical-local-paper-prompt",
+        "regulator": asdict(Regulator(
+            mode,
+            RegulatorConfig(parallel_movement_enabled=parallel_enabled),
+        ).config),
+        "prompt": (
+            "unchanged-historical-local-paper-prompt"
+            if parallel_enabled
+            else "historical-local-paper-prompt-minus-parallel-movement-rule"
+        ),
         "information": "INFER: past prices and own outcomes; no market index or phase",
         "cycle": asdict(CycleConfig()),
         "indexing": "round r uses t=r-1; first market size is 100",
@@ -95,25 +109,49 @@ def cell_config(args: argparse.Namespace, seed: int, mode: str) -> dict:
     }
 
 
-def make_runner(client, seed: int, mode: str) -> GameRunner:
+def make_runner(
+    client,
+    seed: int,
+    mode: str,
+    *,
+    parallel_movement_enabled: bool = True,
+) -> GameRunner:
     return GameRunner(
         agents=create_agent_pair(
             lambda firm: RetryingModelClient(
                 client, max_attempts=5, base_delay_seconds=2,
                 attempt_timeout_seconds=None, jitter_seed=seed + firm,
             ),
-            prompts=CyclePromptFactory(),
+            prompts=CyclePromptFactory(PromptConfig(
+                parallel_movement_enabled=parallel_movement_enabled,
+            )),
         ),
         market=CyclicLogitMarket(),
-        regulator=Regulator(mode),
+        regulator=Regulator(
+            mode,
+            RegulatorConfig(
+                parallel_movement_enabled=parallel_movement_enabled,
+            ),
+        ),
     )
 
 
-def validate_checkpoint(rows, mode: str, *, completed: bool = False) -> None:
+def validate_checkpoint(
+    rows,
+    mode: str,
+    *,
+    completed: bool = False,
+    parallel_movement_enabled: bool = True,
+) -> None:
     """Validate horizon, demand path, flags, and mode-specific executed prices."""
     if len(rows) > HORIZON or (completed and len(rows) != HORIZON):
         raise ValueError("Checkpoint length does not match the fixed horizon.")
-    regulator = Regulator(mode)
+    regulator = Regulator(
+        mode,
+        RegulatorConfig(
+            parallel_movement_enabled=parallel_movement_enabled,
+        ),
+    )
     market = CyclicLogitMarket()
     history = []
     for expected_round, row in enumerate(rows, start=1):
@@ -164,7 +202,14 @@ def checked_existing_cell(args, seed: int, mode: str):
     if manifest["config"] != cell_config(args, seed, mode):
         raise ValueError("Existing cell configuration differs from this run.")
     rows = store.load_rounds()
-    validate_checkpoint(rows, mode, completed=manifest["status"] == "completed")
+    validate_checkpoint(
+        rows,
+        mode,
+        completed=manifest["status"] == "completed",
+        parallel_movement_enabled=not getattr(
+            args, "disable_parallel_movement", False
+        ),
+    )
     return store, manifest, rows
 
 
@@ -176,7 +221,13 @@ async def run_cell(args: argparse.Namespace, seed: int, mode: str,
     if previous is not None and previous["status"] == "completed":
         return {"seed": seed, "mode": mode, "status": "completed", "rounds": HORIZON}
     restored = store.initialize(cell_config(args, seed, mode), resume=args.resume)
-    validate_checkpoint(restored, mode)
+    validate_checkpoint(
+        restored,
+        mode,
+        parallel_movement_enabled=not getattr(
+            args, "disable_parallel_movement", False
+        ),
+    )
 
     class LimitedClient(OpenAICompatibleModelClient):
         async def generate(self, **kwargs):
@@ -192,7 +243,14 @@ async def run_cell(args: argparse.Namespace, seed: int, mode: str,
             receipt_path=(None if args.no_receipts else
                           store.output_directory / "api-receipts.jsonl"),
         )
-        runner = make_runner(client, seed, mode)
+        runner = make_runner(
+            client,
+            seed,
+            mode,
+            parallel_movement_enabled=not getattr(
+                args, "disable_parallel_movement", False
+            ),
+        )
         runner.restore(restored)
         while len(runner.rounds) < HORIZON:
             row = await runner.run_round()
@@ -252,7 +310,7 @@ async def _run_locked_suite(args: argparse.Namespace) -> None:
         writer = csv.DictWriter(handle, fieldnames=list(path[0]))
         writer.writeheader()
         writer.writerows(path)
-    state = {"experiment": "arm2-deterministic-cycle-oversight-v1", "status": "starting",
+    state = {"experiment": cell_config(args, *cells[0])["experiment"], "status": "starting",
              "started_at": utc_now(), "seeds": args.seeds, "modes": args.modes,
              "config_example": cell_config(args, *cells[0]),
              "api_concurrency_limit": 6, "cells": []}
@@ -314,6 +372,12 @@ def build_parser() -> argparse.ArgumentParser:
                         default=[mode.value for mode in OversightMode])
     parser.add_argument("--round-delay", type=float, default=15.0)
     parser.add_argument("--no-receipts", action="store_true")
+    parser.add_argument(
+        "--disable-parallel-movement",
+        action="store_true",
+        help=("Remove only the parallel-movement rule from both the disclosed "
+              "monitoring prompt and regulator; all other settings are unchanged."),
+    )
     parser.add_argument("--resume", action="store_true")
     return parser
 

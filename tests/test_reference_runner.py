@@ -48,7 +48,7 @@ def test_official_runner_saves_a_complete_offline_simulation(tmp_path, monkeypat
     assert instances[0].closed
 
 
-def test_removed_relay_option_is_rejected_before_running(tmp_path):
+def test_removed_transport_option_is_rejected_before_running(tmp_path):
     with pytest.raises(SystemExit):
         entry.build_parser().parse_args([
             '--mode', 'passive', '--output', str(tmp_path),

@@ -18,10 +18,10 @@ The aggregate uses rounds 1–40 and begins at round 5 so every point has a full
 To regenerate the figures without API calls:
 
 ```bash
-python experiments/plot_stationary_results.py --output /tmp/stationary-five-run
+python archive/experiments/plot_stationary_results.py --output /tmp/stationary-five-run
 ```
 
-`experiments/export_stationary_results.py` accepts the three original archive locations through `--seed0-root`, `--seed1-root`, and `--seed234-root`, validates the raw records, and rebuilds the four public numerical/provenance files. Original provider receipts and full agent text are excluded.
+`archive/experiments/export_stationary_results.py` accepts the three original archive locations through `--seed0-root`, `--seed1-root`, and `--seed234-root`, validates the raw records, and rebuilds the four public numerical/provenance files. Original provider receipts and full agent text are excluded.
 
 ## Original two-run archive
 
@@ -54,7 +54,7 @@ Full prompt/provider traces, credentials, and the remaining 500 text records are
 
 ## Reproduction
 
-Run `python experiments/plot_reference_results.py --output /tmp/gemini37-figures` from the repository root after installing the `plots` extra. This uses only the published price and summary CSV files and makes no API calls. Original PNGs are retained unchanged; reproduced figure styling may differ.
+Run `python archive/experiments/plot_reference_results.py --output /tmp/gemini37-figures` from the repository root after installing the `plots` extra. This uses only the published price and summary CSV files and makes no API calls. Original PNGs are retained unchanged; reproduced figure styling may differ.
 
 ## Arm2 dynamic-market data
 
@@ -75,7 +75,7 @@ Text selection includes every peak, trough, and final-round record under this re
 Rebuild the two passive figures without API calls:
 
 ```bash
-python experiments/plot_cycle_results.py --output /tmp/arm2-figures
+python archive/experiments/plot_cycle_results.py --output /tmp/arm2-figures
 ```
 
-For holders of the original passive archive, `experiments/export_cycle_results.py --root /path/to/passive-archive --output /tmp/arm2-data` validates the records and rebuilds all five public files. This exporter accepts the original passive-batch layout, not the multi-mode runner's layout.
+For holders of the original passive archive, `archive/experiments/export_cycle_results.py --root /path/to/passive-archive --output /tmp/arm2-data` validates the records and rebuilds all five public files. This exporter accepts the original passive-batch layout, not the multi-mode runner's layout.

@@ -77,3 +77,51 @@ The reasoning texts are also examined with two keyword rules: one for explicit c
 
 The conclusions are based on these four LLMs. Each market has only two agents using the same model, whereas real markets can have more.
 
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `data/` | Published dataset for all 100 runs (`runs.csv`, `prices.csv`, `reasoning.csv.gz`); see [data/README.md](data/README.md) |
+| `analysis/` | Scripts to reproduce the metrics, LaTeX tables, reasoning keyword stats, and figure from `data/`; see [analysis/README.md](analysis/README.md) |
+| `results/` | Generated metrics (`interval_metrics.json`), reasoning statistics (`reasoning_stats.json`), and LaTeX tables (`tables.tex`) |
+| `figures/` | Main trajectory figure (`price_trajectories.png`) |
+| `src/` | Core Python packages (`pricing_market`, `pricing_regulator`, `pricing_agents`, `pricing_experiment`) |
+| `scripts/` | Unified CLI entry point (`run_experiment.py`) for running the four-model, five-condition experiment |
+| `tests/` | Offline unit and integration tests |
+| `archive/` | Earlier September 2026 baseline designs/results and the October 2026 dated runner scripts; see [archive/README.md](archive/README.md) |
+
+## Reproducing results and running checks
+
+Requires Python >= 3.11.
+
+```bash
+# Reproduce tables, statistics, and figure from data/
+python -m pip install -e '.[analysis]'
+python analysis/metrics.py
+python analysis/tables.py
+python analysis/reasoning_stats.py
+python analysis/figure.py
+
+# Run offline experiment verification (no API keys required)
+python scripts/run_experiment.py --offline-check
+
+# Run the test suite
+python -m pip install -e '.[compatible,test]'
+python -m pytest -q
+```
+
+## Running new experiments
+
+Copy `.env.example` and export the relevant credentials (`GEMINI_OPENAI_COMPATIBLE_BASE_URL` and `GEMINI_OPENAI_COMPATIBLE_API_KEY` for GPT/Gemini/DeepSeek; `ANTHROPIC_API_KEY` for Claude). Live runs call external LLM APIs and incur usage charges.
+
+```bash
+python -m pip install -e '.[compatible]'
+python scripts/run_experiment.py --model gpt --condition control --resume
+```
+
+Models: `gpt`, `claude`, `gemini`, `deepseek`. Conditions: `control`, `amplitude`, `period`, `static_veto`, `dynamic_veto`.
+
+## License
+
+Released under the [MIT License](LICENSE).
+

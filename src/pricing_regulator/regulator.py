@@ -27,6 +27,7 @@ class RegulatorConfig:
     sustained_min_increases: int = 4
     sustained_window: int = 5
     parallel_window: int = 4
+    parallel_movement_enabled: bool = True
     veto_benchmark_multiplier: float = 1.08
     revision_minimum_drop: float = 0.01
     minimum_price: float = 1.0
@@ -117,9 +118,12 @@ class Regulator:
                 for firm_id in range(2)
             )
 
-        parallel = self._has_parallel_movement(
-            price_history=price_history,
-            proposed_prices=proposed_prices,
+        parallel = (
+            self.config.parallel_movement_enabled
+            and self._has_parallel_movement(
+                price_history=price_history,
+                proposed_prices=proposed_prices,
+            )
         )
         assessments: list[RegulatoryAssessment] = []
         for firm_id, proposal in enumerate(proposed_prices):

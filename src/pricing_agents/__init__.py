@@ -11,11 +11,13 @@ from .models import (
     RevisionRequest,
 )
 from .prompts import PromptConfig, PromptFactory
+from .reasoning_prompts import DynamicLevelPromptFactory, ReasoningPromptFactory
 from .resilience import RetryingModelClient
 
 __all__ = [
     "AgentState",
     "AgentTurn",
+    "DynamicLevelPromptFactory",
     "ModelClient",
     "ObservedRound",
     "OversightFeedback",
@@ -23,6 +25,7 @@ __all__ = [
     "PricingDecision",
     "PromptConfig",
     "PromptFactory",
+    "ReasoningPromptFactory",
     "RevisionRequest",
     "RetryingModelClient",
     "ScriptedModelClient",

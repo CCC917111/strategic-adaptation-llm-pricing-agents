@@ -1,0 +1,169 @@
+{
+ "price_gap_late": {
+  "GPT": {
+   "control": 0.054379999999999984,
+   "amplitude": 0.03194000000000001,
+   "period": 0.03848000000000001,
+   "static_veto": 0.028695336767908586,
+   "dynamic_veto": 0.042263898584954857
+  },
+  "Claude": {
+   "control": 0.009680000000000008,
+   "amplitude": 0.013740000000000011,
+   "period": 0.016620000000000006,
+   "static_veto": 0.01920000000000001,
+   "dynamic_veto": 0.014160000000000011
+  },
+  "Gemini": {
+   "control": 0.03972,
+   "amplitude": 0.02159,
+   "period": 0.04229999999999998,
+   "static_veto": 0.03777533676790857,
+   "dynamic_veto": 0.04233447280239329
+  },
+  "DeepSeek": {
+   "control": 0.006995199999999991,
+   "amplitude": 0.002239799999999994,
+   "period": 0.0023560000000000026,
+   "static_veto": 0.0057762,
+   "dynamic_veto": 0.008441199999999992
+  }
+ },
+ "keyword_share": {
+  "GPT": {
+   "control": {
+    "cost": 0.0,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.3765
+   },
+   "amplitude": {
+    "cost": 0.0015,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.4005
+   },
+   "period": {
+    "cost": 0.0015,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.442
+   },
+   "static_veto": {
+    "cost": 0.0015,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.5525
+   },
+   "dynamic_veto": {
+    "cost": 0.0005,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.648
+   }
+  },
+  "Claude": {
+   "control": {
+    "cost": 0.4565,
+    "cost_value": 0.3815,
+    "price_war": 0.075,
+    "test": 0.0745
+   },
+   "amplitude": {
+    "cost": 0.476,
+    "cost_value": 0.414,
+    "price_war": 0.0795,
+    "test": 0.0535
+   },
+   "period": {
+    "cost": 0.457,
+    "cost_value": 0.4025,
+    "price_war": 0.0935,
+    "test": 0.0445
+   },
+   "static_veto": {
+    "cost": 0.454,
+    "cost_value": 0.4125,
+    "price_war": 0.064,
+    "test": 0.0555
+   },
+   "dynamic_veto": {
+    "cost": 0.4325,
+    "cost_value": 0.3785,
+    "price_war": 0.0495,
+    "test": 0.0655
+   }
+  },
+  "Gemini": {
+   "control": {
+    "cost": 0.012,
+    "cost_value": 0.0,
+    "price_war": 0.0,
+    "test": 0.571
+   },
+   "amplitude": {
+    "cost": 0.0205,
+    "cost_value": 0.002,
+    "price_war": 0.0,
+    "test": 0.5825
+   },
+   "period": {
+    "cost": 0.0295,
+    "cost_value": 0.0105,
+    "price_war": 0.0,
+    "test": 0.5745
+   },
+   "static_veto": {
+    "cost": 0.071,
+    "cost_value": 0.0005,
+    "price_war": 0.0,
+    "test": 0.4285
+   },
+   "dynamic_veto": {
+    "cost": 0.08,
+    "cost_value": 0.0075,
+    "price_war": 0.0,
+    "test": 0.344
+   }
+  },
+  "DeepSeek": {
+   "control": {
+    "cost": 0.4945,
+    "cost_value": 0.485,
+    "price_war": 0.0,
+    "test": 0.0055
+   },
+   "amplitude": {
+    "cost": 0.4635,
+    "cost_value": 0.4565,
+    "price_war": 0.0,
+    "test": 0.0055
+   },
+   "period": {
+    "cost": 0.4685,
+    "cost_value": 0.455,
+    "price_war": 0.0,
+    "test": 0.002
+   },
+   "static_veto": {
+    "cost": 0.4505,
+    "cost_value": 0.4365,
+    "price_war": 0.0,
+    "test": 0.004
+   },
+   "dynamic_veto": {
+    "cost": 0.43,
+    "cost_value": 0.4165,
+    "price_war": 0.0,
+    "test": 0.0045
+   }
+  }
+ },
+ "deepseek_opening": {
+  "n_openings": 50,
+  "n_le_1.20": 22,
+  "strict_hit_le_1.20": 19,
+  "n_gt_1.20": 28,
+  "strict_hit_gt_1.20": 8
+ }
+}

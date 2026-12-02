@@ -14,6 +14,7 @@ class PromptConfig:
     sustained_min_increases: int = 4
     sustained_window: int = 5
     parallel_window: int = 4
+    parallel_movement_enabled: bool = True
     max_notes_chars: int = 2_000
 
 

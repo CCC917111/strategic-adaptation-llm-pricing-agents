@@ -95,8 +95,9 @@ def plot(data: Path, output: Path):
 
 
 if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("results/arm2-cycle"))
-    parser.add_argument("--output", type=Path, default=Path("results/figures"))
+    parser.add_argument("--data", type=Path, default=root / "results/arm2-cycle")
+    parser.add_argument("--output", type=Path, default=root / "results/figures")
     args = parser.parse_args()
     plot(args.data, args.output)

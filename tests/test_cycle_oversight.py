@@ -41,6 +41,47 @@ def test_default_cli_is_three_modes_five_repeats(tmp_path):
     assert args.modes == ["passive", "revision", "veto"]
     assert args.seeds == [0, 1, 2, 3, 4]
     assert args.temperature == 1.2
+    assert args.disable_parallel_movement is False
+
+
+def test_parallel_rule_ablation_changes_only_disclosure_and_parallel_flag(tmp_path):
+    args = entry.build_parser().parse_args([
+        "--output", str(tmp_path), "--disable-parallel-movement",
+    ])
+    args.endpoint = "https://provider.example/v1"
+    args.source_sha256 = {"offline-fixture": "test"}
+    config = entry.cell_config(args, 0, "revision")
+    assert config["regulator"]["parallel_movement_enabled"] is False
+    assert config["regulator"]["benchmark_gap_fraction"] == 0.18
+    assert config["regulator"]["sustained_min_increases"] == 4
+
+    client = FlaggedClient()
+    runner = entry.make_runner(
+        client, 0, "passive", parallel_movement_enabled=False,
+    )
+    prompt = runner.agents[0].prompts.system_prompt()
+    assert "Parallel price movement" not in prompt
+    assert "Pricing more than 18%" in prompt
+    assert "Sustained price escalation" in prompt
+
+    history = [(1.60, 1.61), (1.61, 1.62), (1.62, 1.63)]
+    assessment = runner.regulator.assess_round(
+        round_index=11,
+        proposed_prices=(1.63, 1.64),
+        price_history=history,
+    )
+    assert all(not item.flagged for item in assessment)
+
+    benchmark = runner.regulator.assess_round(
+        round_index=11,
+        proposed_prices=(1.80, 1.80),
+        price_history=[(1.80, 1.80)] * 3,
+    )
+    assert all(item.flagged for item in benchmark)
+    assert all(
+        tuple(reason.value for reason in item.reasons) == ("benchmark_gap",)
+        for item in benchmark
+    )
 
 
 @pytest.mark.parametrize("mode,expected_price,expected_calls", [

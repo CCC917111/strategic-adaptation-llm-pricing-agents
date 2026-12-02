@@ -81,7 +81,7 @@ From the repository root:
 
 ```bash
 python -m pip install -e '.[plots]'
-python experiments/plot_stationary_results.py --output /tmp/gemini37-figures
+python archive/experiments/plot_stationary_results.py --output /tmp/gemini37-figures
 ```
 
 This checks all fifteen trajectories and final-window metrics against the public CSVs. It writes a five-by-three individual trajectory figure and a one-by-three aggregate with a trailing five-round mean and sample SD across five runs. The older `plot_reference_results.py` reproduces the archived two-run release only.
@@ -89,7 +89,7 @@ This checks all fifteen trajectories and final-window metrics against the public
 For the published Arm2 passive data, run:
 
 ```bash
-python experiments/plot_cycle_results.py --output /tmp/arm2-figures
+python archive/experiments/plot_cycle_results.py --output /tmp/arm2-figures
 ```
 
 This produces the five individual trajectories and a five-run aggregate using non-overlapping five-round blocks. See [the data guide](../results/README.md#arm2-dynamic-market-data) for the release scope, text selection, and sample-SD definition.
